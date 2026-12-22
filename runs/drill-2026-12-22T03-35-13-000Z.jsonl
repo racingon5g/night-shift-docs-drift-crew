@@ -1,0 +1,9 @@
+{"ts":"2026-12-22T03:35:13.000Z","event":"drill_start","runId":"drill-2026-12-22T03-35-13-000Z","target":"/home/hatch/workspace/earn/night-shift/sample-service","model":"ollama:llama3.2:3b"}
+{"ts":"2026-12-22T03:35:13.002Z","event":"cycle_start","runId":"drill-2026-12-22T03-35-13-000Z","target":"/home/hatch/workspace/earn/night-shift/sample-service","model":"ollama:llama3.2:3b"}
+{"ts":"2026-12-22T03:35:13.016Z","event":"step_finished","runId":"drill-2026-12-22T03-35-13-000Z","node":"input"}
+{"ts":"2026-12-22T03:35:13.018Z","event":"checkpoint","runId":"drill-2026-12-22T03-35-13-000Z","completed":["input"],"next":["collect"]}
+{"ts":"2026-12-22T03:35:13.024Z","event":"step_finished","runId":"drill-2026-12-22T03-35-13-000Z","node":"collect"}
+{"ts":"2026-12-22T03:35:13.026Z","event":"checkpoint","runId":"drill-2026-12-22T03-35-13-000Z","completed":["input","collect"],"next":["inspect"]}
+{"ts":"2026-12-22T03:35:20.691Z","event":"step_finished","runId":"drill-2026-12-22T03-35-13-000Z","node":"inspect"}
+{"ts":"2026-12-22T03:35:20.694Z","event":"checkpoint","runId":"drill-2026-12-22T03-35-13-000Z","completed":["input","collect","inspect"],"next":["review"]}
+{"ts":"2026-12-22T03:35:20.694Z","event":"drill_pause","runId":"drill-2026-12-22T03-35-13-000Z","hint":"kill this process, then: node src/shift.mjs resume drill-2026-12-22T03-35-13-000Z"}
