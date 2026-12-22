@@ -1,0 +1,22 @@
+{
+  "name": "night-shift-docs-drift-crew",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Omega agent crew that checks README commands against package.json scripts overnight, built with Tirion for WeMakeDevs Night Shift.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/shift.mjs overnight",
+    "once": "node src/shift.mjs once",
+    "drill": "node src/shift.mjs drill",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.9.0",
+    "@future-agi/omega-memory": "^1.9.0",
+    "@future-agi/omega-sdk": "^1.9.0"
+  }
+}
