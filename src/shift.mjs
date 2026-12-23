@@ -243,24 +243,78 @@ async function sonarGate() {
 // --- modes ------------------------------------------------------------------
 
 async function overnight() {
-  const hours = Number(process.env.NIGHT_HOURS ?? "6.5");
   const cycleMinutes = Number(process.env.NIGHT_CYCLE_MINUTES ?? "15");
-  const startedAt = nowIso();
-  const deadline = Date.now() + hours * 3_600_000;
-  const stamp = startedAt.replace(/[:.]/g, "-");
-  logFile = path.join(RUNS_DIR, `overnight-${stamp}.jsonl`);
   const cycles = [];
-
-  await log("overnight_start", {
-    startedAt,
-    plannedHours: hours,
-    cycleMinutes,
-    target: TARGET,
-    model: MODEL,
-    logFile: path.basename(logFile),
-  });
-
+  let hours = Number(process.env.NIGHT_HOURS ?? "6.5");
+  let startedAt = nowIso();
+  let stamp = startedAt.replace(/[:.]/g, "-");
   let index = 0;
+
+  // Restart pickup: when NIGHT_LOG_FILE names an existing unfinished log,
+  // append to that same log instead of starting a new one. The original
+  // overnight_start (start time and planned hours) stays authoritative, a
+  // process_restarted event marks the gap honestly, and cycles already in
+  // the log are counted so numbering continues where it left off.
+  const resumeFile = process.env.NIGHT_LOG_FILE;
+  let resumed = false;
+  if (resumeFile) {
+    logFile = path.isAbsolute(resumeFile)
+      ? resumeFile
+      : path.join(RUNS_DIR, resumeFile);
+    try {
+      const prior = (await readFile(logFile, "utf8"))
+        .split("\n")
+        .filter(Boolean)
+        .map((line) => JSON.parse(line));
+      const start = prior.find((e) => e.event === "overnight_start");
+      const ended = prior.some((e) => e.event === "overnight_end");
+      if (start && !ended) {
+        resumed = true;
+        startedAt = start.startedAt;
+        hours = Number(start.plannedHours ?? hours);
+        stamp = path
+          .basename(logFile)
+          .replace(/^overnight-/, "")
+          .replace(/\.jsonl$/, "");
+        index = prior.filter(
+          (e) => e.event === "cycle_end" || e.event === "cycle_failed",
+        ).length;
+        for (const e of prior) {
+          if (e.event === "cycle_end" || e.event === "cycle_failed") {
+            cycles.push(e);
+          }
+        }
+      }
+    } catch {
+      // No readable prior log: fall through to a fresh run below.
+      resumed = false;
+    }
+  }
+  if (!resumed) {
+    startedAt = nowIso();
+    stamp = startedAt.replace(/[:.]/g, "-");
+    logFile = resumeFile
+      ? path.isAbsolute(resumeFile)
+        ? resumeFile
+        : path.join(RUNS_DIR, resumeFile)
+      : path.join(RUNS_DIR, `overnight-${stamp}.jsonl`);
+    await log("overnight_start", {
+      startedAt,
+      plannedHours: hours,
+      cycleMinutes,
+      target: TARGET,
+      model: MODEL,
+      logFile: path.basename(logFile),
+    });
+  } else {
+    await log("process_restarted", {
+      startedAt,
+      plannedHours: hours,
+      cyclesDone: index,
+      logFile: path.basename(logFile),
+    });
+  }
+  const deadline = Date.parse(startedAt) + hours * 3_600_000;
   while (Date.now() < deadline) {
     index += 1;
     const runId = `cycle-${stamp}-${index}`;

@@ -15,7 +15,7 @@ const COMMAND_PATTERN = new RegExp(
 );
 
 function sortedUnique(values) {
-  return [...new Set(values)].sort();
+  return [...new Set(values)].sort((a, b) => a.localeCompare(b));
 }
 
 export function extractReadmeScripts(text) {
